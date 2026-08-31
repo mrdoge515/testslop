@@ -1,0 +1,59 @@
+# docker-compose.yml - Gentoo Cross-Compilation Build Server
+# Deploy with: docker compose up -d --build
+
+version: '3.8'
+
+services:
+  gentoo-build-server:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    container_name: gentoo-binhost
+    restart: unless-stopped
+    
+    # Port mapping - exposed to host (will be proxied by Caddy)
+    ports:
+      - "8080:80"  # Internal web server on port 80, mapped to 8080 on host
+    
+    # Persistent storage volumes
+    volumes:
+      # Portage tree - synced from host or mounted externally
+      - ./portage-tree:/var/db/repos/gentoo:ro
+      # Binary packages cache - persistent across restarts
+      - ./binpkgs:/var/cache/binpkgs:rw
+      # Optional: world file for package selection
+      - ./world:/root/world:ro
+    
+    # Environment variables (optional overrides)
+    environment:
+      - CHOST=x86_64-pc-linux-gnu-gentoo
+      - CFLAGS=-march=coffeelake -O2 -pipe -mtune=coffeelake
+    
+    # Resource limits (adjust as needed)
+    deploy:
+      resources:
+        reservations:
+          cpus: '4'
+          memory: 8G
+        limits:
+          cpus: '8'
+          memory: 16G
+    
+    # Health check
+    healthcheck:
+      test: ["CMD", "nginx", "-t"]
+      interval: 30s
+      timeout: 10s
+      retries: 3
+      start_period: 40s
+
+# Alternative: Single container with embedded nginx (remove if using external nginx)
+# Uncomment the following block and comment out the service above:
+#
+single-container:
+    image: gentoo-binhost:latest
+    ports:
+      - "80:80"
+    volumes:
+      - ./portage-tree:/var/db/repos/gentoo:ro
+      - ./binpkgs:/var/cache/binpkgs:rw

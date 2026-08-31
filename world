@@ -1,0 +1,67 @@
+# world - Cross-Compilation Package Set
+# Target: x86_64-pc-linux-gnu (Intel Coffee Lake)
+# This file contains packages to build binary packages for distribution
+
+# Base system
+sys-kernel/gentoo-sources
+kernel-firmware
+
+# System libraries and tools
+virtual/libgl
+virtual/libx11
+media-libs/alsa-lib
+media-libs/libsndfile
+media-video/ffmpeg
+media-video/vdpauinfo
+media-video/libva-utils
+media-video/nvtop
+
+# Desktop environment (optional - remove if not needed)
+# x11-wm/openbox
+# x11-misc/dunst
+# x11-apps/xterm
+
+# Development tools
+virtual/gcc
+dev-lang/python
+sys-devel/llvm
+sys-devel/binutils
+sys-devel/gcc
+sys-libs/glibc
+
+# Network utilities
+net-misc/curl
+net-misc/wget
+net-misc/rsync
+net-fs/samba
+
+# Compression and archiving
+app-arch/bzip2
+app-arch/xz-utils
+app-arch/file
+
+# Security
+security/pam-modules
+security/pam-modules-extra
+
+# Database
+sys-apps/dbus
+sys-apps/elogind
+virtual/libusb
+media-gfx/tiff
+media-gfx/jpeg
+media-gfx/gif
+media-gfx/png
+media-gfx/webp
+
+# Additional utilities
+app-misc/screen
+app-misc/util-linux
+app-arch/pax-utils
+app-emulation/wine
+net-analyzer/tcpdump
+net-dns/bind-tools
+sys-fs/procps-ng
+sys-fs/e2fsprogs
+sys-fs/lvm2
+sys-fs/xfsprogs

@@ -1,0 +1,43 @@
+# Caddyfile Template - Reverse Proxy for Gentoo Build Server
+# Replace 'docker-hostname.com' with your actual domain or IP
+#
+# If using Docker Desktop with exposed port 80:
+#   caddy docker-hostname.com { reverse_proxy localhost:80 }
+#
+# If the container is mapped to a different host port (e.g., 8080):
+#   caddy docker-hostname.com { reverse_proxy localhost:8080 }
+
+# Basic configuration - replace with your domain
+docker-hostname.com {
+    # Reverse proxy to the internal Nginx server
+    reverse_proxy gentoo-build-server:80
+
+    # Optional: Enable automatic HTTPS (requires Caddy DNS plugin)
+    # tls { 
+    #     dns cloudflare <your-cloudflare-email> 
+    # }
+}
+
+# Alternative: Direct access without proxy (for local testing)
+localhost {
+    reverse_proxy gentoo-build-server:80
+}
+
+# Performance optimizations for large binary downloads
+# Uncomment if needed:
+#
+docker-hostname.com {
+    # Enable HTTP/2
+    http2
+
+    # Gzip compression for metadata files
+    gzip
+
+    # Cache control for static assets
+    respond /binpkgs/* { 
+        header Access-Control-Allow-Origin "*"
+        header Cache-Control "max-age=86400, public"  # 1 day cache
+    }
+
+    reverse_proxy gentoo-build-server:80
+}
